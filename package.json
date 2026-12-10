@@ -1,0 +1,13 @@
+{
+  "name": "itm-lms-2.0",
+  "private": true,
+  "scripts": {
+    "install-all": "npm install --prefix SERVER && npm install --prefix CLIENT",
+    "seed": "npm run seed --prefix SERVER",
+    "server": "npm run dev --prefix SERVER",
+    "client": "npm run dev --prefix CLIENT",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run server\" \"npm run client\"",
+    "smoke": "npm run smoke --prefix SERVER"
+  },
+  "devDependencies": { "concurrently": "^8.2.2" }
+}
