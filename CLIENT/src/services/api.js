@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+let baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
+
+baseURL = baseURL.replace(/\/+$/, '');
+
+if (baseURL !== '/api' && !baseURL.endsWith('/api')) {
+  baseURL += '/api';
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL,
   timeout: 20000
 });
 
