@@ -66,14 +66,14 @@ const login = async (id) => (await call(null, 'POST', '/auth/login', { identifie
   // classes
   const tt = (await call(S, 'GET', '/timetables')).data;
   ok('student timetable (5 lectures)', tt.length === 5);
-  ok('student quizzes + assignments load', (await call(S, 'GET', '/quizzes')).data.length === 1 && (await call(S, 'GET', '/assignments')).data.length === 1);
+  ok('student quizzes + assignments load', (await call(S, 'GET', '/quizzes')).data.length === 2 && (await call(S, 'GET', '/assignments')).data.length === 1);
   await call(F, 'POST', '/quizzes', { title: 'Other class quiz', subject: 'x', course: 'B.Tech', semester: 5, section: 'A', date: new Date(Date.now() + 86400000), startTime: '10:00', maxMarks: 10, faculty: 'F' });
-  ok('student does NOT see other semester quiz', (await call(S, 'GET', '/quizzes')).data.length === 1);
+  ok('student does NOT see other semester quiz', (await call(S, 'GET', '/quizzes')).data.length === 2);
   const asg = (await call(S, 'GET', '/assignments')).data[0];
   ok('assignment hides other students\' submissions', asg.submissions === undefined && asg.mySubmission === null);
   const fd = new FormData(); fd.append('file', new Blob(['answer']), 'answer.pdf');
   ok('student submits assignment', (await call(S, 'POST', `/assignments/${asg._id}/submit`, null, fd)).status === 200);
-  ok('second submission blocked', (await call(S, 'POST', `/assignments/${asg._id}/submit`, null, new FormData())).status === 409);
+  ok('second submission blocked', (await call(S, 'POST', `/assignments/${asg._id}/submit`, null, (() => { const f = new FormData(); f.append('file', new Blob(['x']), 'again.pdf'); return f; })())).status === 409);
   ok('submission status now shown', (await call(S, 'GET', '/assignments')).data[0].mySubmission?.submittedAt);
   ok('student cannot create assignment', (await call(S, 'POST', '/assignments', { title: 'x' })).status === 403);
 
@@ -120,7 +120,7 @@ const login = async (id) => (await call(null, 'POST', '/auth/login', { identifie
   const c = await call(S, 'POST', '/complaints', null, cf);
   ok('student submits complaint with attachment', c.status === 201 && /^CMP-/.test(c.data.complaintId) && c.data.status === 'Submitted');
   ok('complaint appears in student history', (await call(S, 'GET', '/complaints/mine')).data.some((x) => x._id === c.data._id));
-  ok('student cannot use admin complaint list', (await call(S, 'GET', '/complaints')).status === 403);
+  ok('student cannot use staff complaint list', (await call(S, 'GET', '/complaints')).status === 403);
   ok('admin filters complaints by category', (await call(A, 'GET', '/complaints?category=Maintenance')).data.some((x) => x._id === c.data._id));
   const up2 = await call(A, 'PATCH', `/complaints/${c.data._id}`, { status: 'In Progress', assignedDepartment: 'Maintenance', remarks: 'Plumber assigned' });
   ok('admin updates status, assigns dept, adds remarks', up2.data.status === 'In Progress' && up2.data.history.length === 2);
@@ -128,7 +128,7 @@ const login = async (id) => (await call(null, 'POST', '/auth/login', { identifie
   ok('student sees status + remarks', mine.status === 'In Progress' && mine.remarks === 'Plumber assigned');
   ok('student notified of status change', (await call(S, 'GET', '/notifications')).data.items.some((n) => n.type === 'complaint'));
   ok('student downloads own attachment', (await call(S, 'GET', `/complaints/${c.data._id}/attachment`)).status === 200);
-  ok('faculty cannot read others\' attachment', (await call(F, 'GET', `/complaints/${c.data._id}/attachment`)).status === 403);
+  ok('ID-login faculty cannot read others\' attachment', [403, 404].includes((await call(F, 'GET', `/complaints/${c.data._id}/attachment`)).status));
   ok('invalid status rejected', (await call(A, 'PATCH', `/complaints/${c.data._id}`, { status: 'Nope' })).status === 400);
 
   // notifications

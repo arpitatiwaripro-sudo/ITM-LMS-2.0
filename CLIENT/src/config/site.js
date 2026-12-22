@@ -1,4 +1,4 @@
-import { FiAlertCircle, FiTruck, FiCreditCard, FiPieChart, FiCalendar, FiBookOpen, FiUser, FiAward } from 'react-icons/fi';
+import { FiMessageSquare, FiAlertCircle, FiTruck, FiCreditCard, FiPieChart, FiCalendar, FiBookOpen, FiUser, FiAward } from 'react-icons/fi';
 
 export const navLinks = [
   { label: 'Home', to: '/', end: true },
@@ -18,6 +18,7 @@ export const portals = [
   { title: 'Class Dashboard', to: '/classes', icon: FiCalendar, text: 'View your weekly timetable, quiz schedule and assignment deadlines.' },
   { title: 'Study Dashboard', to: '/study', icon: FiBookOpen, text: 'Find notes, presentations, question papers and learning videos.' },
   { title: 'Student Profile', to: '/profile', icon: FiUser, text: 'View your academic details and update your personal information.' },
+  { title: 'Feedback', to: '/feedback', icon: FiMessageSquare, text: 'Share academic or college feedback with ratings and suggestions.' },
   { title: 'Results', to: '/results', icon: FiAward, text: 'Open semester-wise marks, SGPA, CGPA and download result PDFs.' },
 ];
 
@@ -32,3 +33,6 @@ export const contact = {
 
 export const instituteBlurb =
   'To develop the institute into a centre of excellence in education, research, training and consultancy to the extent that it becomes a significant player in the technical and overall development of the country.';
+
+// Official RGPV result portal. Change with VITE_RGPV_RESULT_URL in CLIENT/.env if the university moves it.
+export const RGPV_RESULT_URL = import.meta.env.VITE_RGPV_RESULT_URL || 'https://result.rgpv.ac.in';

@@ -86,3 +86,21 @@ exports.resultPdf = (res, { result, student, profile }) => {
   info(doc, [['SGPA', result.sgpa], ['CGPA', result.cgpa], ['Result status', result.status]]);
   doc.end();
 };
+
+exports.demoReceiptPdf = (res, { payment, record, student, profile }) => {
+  const doc = start(res, `demo-receipt-${payment.demoReceiptNo}.pdf`, 'DEMO PAYMENT RECEIPT');
+  doc.fillColor('#B3261E').font('Helvetica-Bold').fontSize(11).text('DEMO ONLY: no money was paid and this is NOT a valid fee receipt.', 40, doc.y, { align: 'center', width: 515 });
+  doc.moveDown(1);
+  info(doc, [['Demo receipt no.', payment.demoReceiptNo], ['Demo transaction ID', payment.demoTxnId], ['Student name', student.name], ['Enrollment number', profile?.enrollmentNo || student.enrollmentNo],
+    ['Fee category', record?.category], ['Semester', record?.semester], ['Demo amount', inr(payment.amount)], ['Method', payment.method], ['Date', date(payment.completedAt)]]);
+  doc.save().rotate(-30, { origin: [300, 450] }).fontSize(80).fillColor('#E9E8F8').opacity(0.5).text('DEMO', 150, 400).restore();
+  doc.end();
+};
+
+exports.salaryPdf = (res, { record, faculty }) => {
+  const doc = start(res, `salary-${record.month}.pdf`, `Salary Statement - ${record.month}`);
+  info(doc, [['Faculty', faculty.name], ['Employee ID', faculty.employeeId], ['Department', faculty.department], ['Month', record.month], ['Status', record.status + (record.paidOn ? ` (${date(record.paidOn)})` : '')]]);
+  table(doc, ['Item', 'Amount'], [380, 135], [['Basic salary', inr(record.basic)], ['Allowances', inr(record.allowances)], ['Gross salary', inr(record.gross)],
+    ...record.deductions.map((d) => [`Deduction: ${d.reason}`, `- ${inr(d.amount)}`]), ...record.charges.map((c) => [`${c.type}${c.remarks ? ` (${c.remarks})` : ''}`, `- ${inr(c.amount)}`]), ['NET SALARY', inr(record.net)]]);
+  doc.end();
+};

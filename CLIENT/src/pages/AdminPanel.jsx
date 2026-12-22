@@ -58,7 +58,7 @@ function ComplaintsAdmin() {
   );
 }
 
-function PaymentForm({ onDone }) {
+export function PaymentForm({ onDone }) {
   const s = useFetch('/fees/records');
   const [f, setF] = useState({ record: '', amount: '', paymentDate: new Date().toISOString().slice(0, 10), transactionId: '', mode: 'UPI' });
   const [msg, setMsg] = useState(null);
@@ -140,7 +140,7 @@ function Broadcast() {
 // ---------- panel ----------
 export default function AdminPanel() {
   const { user } = useAuth();
-  const isAdmin = user.role === 'admin';
+  const isAdmin = true; // this panel is admin-only; faculty use /faculty
   const [tab, setTab] = useState(isAdmin ? 'students' : 'attendance');
   const [feeKey, setFeeKey] = useState(0);
 
@@ -162,13 +162,13 @@ export default function AdminPanel() {
     )],
     faculty: ['Faculty', isAdmin, () => (
       <AdminCrud title="faculty member" endpoint="/users" listQuery="role=faculty" fixed={{ role: 'faculty' }} deleteLabel="Deactivate"
-        fields={[{ name: 'name', label: 'Full name', required: true }, { name: 'employeeId', label: 'Employee ID', required: true }, { name: 'email', label: 'Email', type: 'email' }, { name: 'password', label: 'Password (min 8)', type: 'password', required: true }, { name: 'isActive', label: 'Account active', type: 'checkbox' }]}
-        columns={[{ key: 'name', label: 'Name' }, { key: 'employeeId', label: 'Employee ID' }, { key: 'email', label: 'Email' }, { label: 'Active', render: (d) => (d.isActive ? 'Yes' : 'No') }]} />
+        fields={[{ name: 'name', label: 'Full name', required: true }, { name: 'employeeId', label: 'Faculty ID', required: true }, { name: 'email', label: 'Email', type: 'email' }, { name: 'department', label: 'Department', type: 'select', options: DEPARTMENTS }, { name: 'password', label: 'Faculty ID password (min 8)', type: 'password', required: true }, { name: 'designationEmail', label: 'Designation login email (optional)', type: 'email' }, { name: 'designationPassword', label: 'Designation password (optional, min 8)', type: 'password' }, { name: 'designationList', label: 'Designations, e.g. hod:Computer Science & Engineering, hr, accounts, bus_incharge, director, dean_academic, dean_admin, dean_iqac, dean_alumni, dean_research, dsw, proctor, wec' }, { name: 'isActive', label: 'Account active', type: 'checkbox' }]}
+        columns={[{ key: 'name', label: 'Name' }, { key: 'employeeId', label: 'Faculty ID' }, { key: 'department', label: 'Department' }, { key: 'designationList', label: 'Designations' }, { label: 'Active', render: (d) => (d.isActive ? 'Yes' : 'No') }]} />
     )],
     complaints: ['Complaints', isAdmin, () => <ComplaintsAdmin />],
     buses: ['Buses', isAdmin, () => (
       <AdminCrud title="bus" endpoint="/bus"
-        fields={[{ name: 'busNumber', label: 'Bus number', required: true }, { name: 'registrationNo', label: 'Registration no.' }, { name: 'route', label: 'Route', required: true }, { name: 'dropLocation', label: 'Drop location' },
+        fields={[{ name: 'busNumber', label: 'Bus number', required: true }, { name: 'registrationNo', label: 'Registration no.' }, { name: 'route', label: 'Route', required: true }, { name: 'status', label: 'Availability', type: 'select', options: ['available', 'unavailable'], default: 'available' }, { name: 'dropLocation', label: 'Drop location' },
           { name: 'driver.name', label: 'Driver name' }, { name: 'driver.phone', label: 'Driver contact' }, { name: 'coordinator.name', label: 'Coordinator name' }, { name: 'coordinator.phone', label: 'Coordinator contact' },
           { name: 'routeDetails', label: 'Route details', type: 'textarea' }, { name: 'stops', label: 'Stops (in order)', type: 'rows', rowLabel: 'stop', rowFields: [{ name: 'name', label: 'Stop name' }, { name: 'pickupTime', label: 'Pickup time (e.g. 07:30)' }] }]}
         columns={[{ key: 'busNumber', label: 'Bus' }, { key: 'route', label: 'Route' }, { key: 'driver.name', label: 'Driver' }, { key: 'coordinator.name', label: 'Coordinator' }]} />
@@ -204,7 +204,7 @@ export default function AdminPanel() {
     quizzes: ['Quizzes', true, () => (
       <AdminCrud title="quiz" endpoint="/quizzes"
         fields={[{ name: 'title', label: 'Quiz title', required: true }, subject, ...classFields, { name: 'date', label: 'Date', type: 'date', required: true }, { name: 'startTime', label: 'Start time', type: 'time', required: true }, { name: 'durationMinutes', label: 'Duration (minutes)', type: 'number' }, { name: 'maxMarks', label: 'Maximum marks', type: 'number', required: true }, facultyField]}
-        columns={[{ key: 'title', label: 'Quiz' }, { key: 'subject', label: 'Subject' }, { key: 'semester', label: 'Sem' }, { key: 'date', label: 'Date', date: true }, { key: 'startTime', label: 'Time' }, { key: 'maxMarks', label: 'Marks' }]} />
+        columns={[{ key: 'title', label: 'Quiz' }, { key: 'subject', label: 'Subject' }, { key: 'semester', label: 'Sem' }, { key: 'date', label: 'Date', date: true }, { key: 'startTime', label: 'Time' }, { key: 'maxMarks', label: 'Marks' }, { key: 'status', label: 'Status' }]} />
     )],
     assignments: ['Assignments', true, () => (
       <AdminCrud title="assignment" endpoint="/assignments"

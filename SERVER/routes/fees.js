@@ -23,7 +23,7 @@ router.get('/me', authorize('student'), wrap(async (req, res) => {
 }));
 
 async function who(req, studentId) {
-  const id = req.user.role === 'admin' && studentId ? studentId : req.user._id;
+  const id = (req.roles.includes('admin') || req.roles.includes('accounts')) && studentId ? studentId : req.user._id;
   const [student, profile] = await Promise.all([User.findById(id).lean(), StudentProfile.findOne({ user: id }).lean()]);
   return { id, student, profile };
 }
@@ -31,7 +31,7 @@ async function who(req, studentId) {
 router.get('/receipts/:id/pdf', wrap(async (req, res) => {
   const receipt = await FeeReceipt.findById(req.params.id).lean();
   if (!receipt) throw httpError(404, 'Receipt not found.');
-  if (req.user.role !== 'admin' && String(receipt.student) !== String(req.user._id)) throw httpError(403, 'You do not have permission to do this.');
+  if (!req.roles.includes('admin') && !req.roles.includes('accounts') && String(receipt.student) !== String(req.user._id)) throw httpError(403, 'You do not have permission to do this.');
   const [record, { student, profile }] = await Promise.all([FeeRecord.findById(receipt.feeRecord).lean(), who(req, String(receipt.student))]);
   receiptPdf(res, { receipt, record, student, profile });
 }));
@@ -47,7 +47,7 @@ router.get('/slip/pdf', wrap(async (req, res) => {
 }));
 
 // Admin records a verified payment: updates the fee record, creates a receipt, notifies the student
-router.post('/records/:id/payments', authorize('admin'), wrap(async (req, res) => {
+router.post('/records/:id/payments', authorize('admin', 'accounts'), wrap(async (req, res) => {
   const record = await FeeRecord.findById(req.params.id);
   if (!record) throw httpError(404, 'Fee record not found.');
   const amount = Number(req.body.amount), due = record.amount - record.paidAmount;
@@ -67,7 +67,7 @@ router.post('/records/:id/payments', authorize('admin'), wrap(async (req, res) =
 }));
 
 router.use('/records', crud(FeeRecord, {
-  read: ['admin'], write: ['admin'], fields: ['student', 'semester', 'session', 'category', 'amount', 'dueDate'],
+  read: ['admin', 'accounts'], write: ['admin', 'accounts'], ownerOnly: false, fields: ['student', 'semester', 'session', 'category', 'amount', 'dueDate'],
   populate: { path: 'student', select: 'name enrollmentNo' }, filters: ['student', 'semester'], sort: { createdAt: -1 },
   afterCreate: (d) => notifyUsers([d.student], { title: 'New fee added', message: `${d.category}: Rs. ${d.amount}`, type: 'fee', link: '/fees' }),
 }));

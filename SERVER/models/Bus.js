@@ -10,5 +10,6 @@ module.exports = model('Bus', new Schema({
   dropLocation: { type: String, trim: true },
   driver: contact,
   coordinator: contact,
+  status: { type: String, enum: ['available', 'unavailable'], default: 'available', index: true },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true }));

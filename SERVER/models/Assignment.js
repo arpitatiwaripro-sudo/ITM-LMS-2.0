@@ -11,6 +11,9 @@ module.exports = model('Assignment', new Schema({
   assignedDate: { type: Date, default: Date.now },
   deadline: { type: Date, required: true, index: true },
   faculty: { type: String, required: true, trim: true },
-  submissions: [{ student: { type: Schema.Types.ObjectId, ref: 'User' }, submittedAt: { type: Date, default: Date.now }, file: { path: String, originalName: String } }],
+  maxMarks: { type: Number, default: 10, min: 0 },
+  file: { path: String, originalName: String, mimeType: String },
+  submissions: [{ student: { type: Schema.Types.ObjectId, ref: 'User' }, submittedAt: { type: Date, default: Date.now }, file: { path: String, originalName: String },
+    marks: Number, feedback: String, evaluated: { type: Boolean, default: false }, evaluatedAt: Date, allowResubmit: { type: Boolean, default: false } }],
   createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true }));

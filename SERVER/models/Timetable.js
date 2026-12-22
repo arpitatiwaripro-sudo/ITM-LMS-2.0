@@ -12,6 +12,8 @@ const schema = new Schema({
   subjectCode: { type: String, required: true, trim: true, uppercase: true },
   faculty: { type: String, required: true, trim: true },
   classroom: { type: String, trim: true },
+  department: { type: String, trim: true, index: true },
+  facultyUser: { type: Schema.Types.ObjectId, ref: 'User', index: true },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true });
 schema.index({ course: 1, semester: 1, section: 1, day: 1 });

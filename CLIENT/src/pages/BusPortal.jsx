@@ -13,7 +13,7 @@ export default function BusPortal() {
           <div className="cols">
             <section className="panel"><h2>Bus and pickup</h2>
               <Row k="Bus number" v={bus.busNumber} /><Row k="Registration no." v={bus.registrationNo} /><Row k="Route" v={bus.route} />
-              <Row k="Your bus stop" v={a.stop} /><Row k="Pickup location" v={a.pickupLocation} /><Row k="Pickup time" v={a.pickupTime} /><Row k="Drop location" v={bus.dropLocation} />
+              <Row k="Your bus stop" v={a.stop} /><Row k="Pickup location" v={a.pickupLocation} /><Row k="Pickup time" v={a.pickupTime} /><Row k="Reporting time" v={a.reportingTime} /><Row k="Assignment status" v={bus.status === 'available' ? 'Active' : 'Bus unavailable, contact Bus Incharge'} /><Row k="Drop location" v={bus.dropLocation} />
             </section>
             <section className="panel"><h2>Contacts</h2>
               <Row k="Driver" v={bus.driver?.name} /><Row k="Driver contact" v={bus.driver?.phone && <a href={`tel:${bus.driver.phone}`}>{bus.driver.phone}</a>} />

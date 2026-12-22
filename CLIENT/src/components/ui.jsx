@@ -19,3 +19,6 @@ export const Table = ({ head, children }) => (
 export const Tabs = ({ tabs, value, onChange }) => (
   <div className="tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={value === k} className={value === k ? 'is-active' : ''} onClick={() => onChange(k)}>{l}</button>)}</div>
 );
+export const Modal = ({ title, onClose, children }) => (
+  <div className="modal" role="dialog" aria-modal="true" aria-label={title}><div className="modal__box"><div className="modal__head"><h2>{title}</h2>{onClose && <button className="icon-btn" onClick={onClose} aria-label="Close">×</button>}</div>{children}</div></div>
+);

@@ -8,6 +8,7 @@ const MB = 1024 * 1024;
 const KINDS = {
   image: { exts: ['.jpg', '.jpeg', '.png', '.webp'], max: 3 * MB },
   attachment: { exts: ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx'], max: 5 * MB },
+  evidence: { exts: ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx', '.mp4', '.mov', '.webm'], max: 25 * MB },
   document: { exts: ['.pdf', '.ppt', '.pptx', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png'], max: 20 * MB },
 };
 const root = path.join(__dirname, '..', 'uploads');

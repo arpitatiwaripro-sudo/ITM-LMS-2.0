@@ -8,7 +8,7 @@ const set = (o, path, v) => { const ks = path.split('.'); const out = { ...o }; 
 const toInput = (type, v) => { if (v == null) return ''; if (type === 'date') return new Date(v).toISOString().slice(0, 10); if (type === 'datetime-local') { const d = new Date(v); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); } return v; };
 
 // Generic list + create/edit form used by most Admin Panel tabs.
-export default function AdminCrud({ title, endpoint, fields, columns, fixed = {}, listQuery = '', deleteLabel = 'Delete', help }) {
+export default function AdminCrud({ title, endpoint, fields, columns, fixed = {}, listQuery = '', deleteLabel = 'Delete', help, rowActions }) {
   const list = useFetch(`${endpoint}${listQuery ? `?${listQuery}` : ''}`);
   const refFields = fields.filter((f) => f.type === 'ref');
   const [opts, setOpts] = useState({});
@@ -102,7 +102,7 @@ export default function AdminCrud({ title, endpoint, fields, columns, fixed = {}
           <Table head={[...columns.map((c) => c.label), 'Actions']}>
             {list.data.map((d) => (
               <tr key={d._id}>{columns.map((c) => <td key={c.label}>{c.render ? c.render(d) : c.date ? fmtDate(get(d, c.key)) : String(get(d, c.key) ?? '-')}</td>)}
-                <td className="nowrap"><button className="link-btn" onClick={() => startEdit(d)}>Edit</button> <button className="link-btn danger" onClick={() => remove(d)}>{deleteLabel}</button></td></tr>
+                <td className="nowrap">{rowActions?.(d)} <button className="link-btn" onClick={() => startEdit(d)}>Edit</button> <button className="link-btn danger" onClick={() => remove(d)}>{deleteLabel}</button></td></tr>
             ))}
           </Table>
         )}

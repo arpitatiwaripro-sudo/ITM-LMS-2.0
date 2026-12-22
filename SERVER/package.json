@@ -8,7 +8,8 @@
     "dev": "node --watch server.js",
     "seed": "node utils/seed.js",
     "test": "node utils/attendance.test.js",
-    "smoke": "node tests/smoke.test.js"
+    "smoke": "node tests/smoke.test.js",
+    "test:features": "node tests/features.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

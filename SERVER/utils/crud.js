@@ -9,21 +9,21 @@ module.exports = function crud(Model, o = {}) {
   const {
     read = ['student', 'faculty', 'admin'], write = ['faculty', 'admin'], publicRead = false,
     filters = [], search = [], fields, sort = { createdAt: -1 }, scoped = false, populate = '',
-    up, ownerOnly = true, afterCreate, defaults, queryHook, transform, limit: defLimit = 200,
+    up, ownerOnly = true, afterCreate, defaults, force, canTouch, queryHook, transform, limit: defLimit = 200,
   } = o;
   const router = express.Router();
   const readAuth = publicRead ? [] : [protect, authorize(...read)];
   const writeAuth = [protect, authorize(...write)];
   const fileMw = up ? [upload(up.dest, up.kind)] : [];
   const out = (docs, req) => (transform ? docs.map((d) => transform(d, req)) : docs);
-  const own = (doc, user) => user.role === 'admin' || !ownerOnly || !doc.createdBy || String(doc.createdBy) === String(user._id);
+  const own = (doc, user, req) => (canTouch ? canTouch(doc, req) : user.role === 'admin' || !ownerOnly || !doc.createdBy || String(doc.createdBy) === String(user._id));
 
   router.get('/', ...readAuth, wrap(async (req, res) => {
     const q = {};
     for (const f of filters) { const v = str(req.query[f]); if (v) q[f] = v; }
     const s = str(req.query.q);
     if (s && search.length) q.$or = search.map((f) => ({ [f]: new RegExp(escapeRe(s), 'i') }));
-    if (scoped && req.user?.role === 'student') Object.assign(q, await studentScope(req.user._id));
+    if (scoped && req.user?.role === 'student' && !(req.roles || []).includes('admin')) Object.assign(q, await studentScope(req.user._id));
     if (queryHook) queryHook(req, q);
     const limit = Math.min(parseInt(req.query.limit, 10) || defLimit, 500);
     res.json(out(await Model.find(q).sort(sort).limit(limit).populate(populate).lean(), req));
@@ -36,7 +36,7 @@ module.exports = function crud(Model, o = {}) {
   }));
 
   router.post('/', ...writeAuth, ...fileMw, wrap(async (req, res) => {
-    const data = { ...(defaults ? defaults(req) : {}), ...pick(req.body, fields) };
+    const data = { ...(defaults ? defaults(req) : {}), ...pick(req.body, fields), ...(force ? force(req) : {}) };
     if (up && req.file) Object.assign(data, up.map(req.file));
     data.createdBy = req.user._id;
     const doc = await Model.create(data);
@@ -47,8 +47,8 @@ module.exports = function crud(Model, o = {}) {
   router.put('/:id', ...writeAuth, ...fileMw, wrap(async (req, res) => {
     const doc = await Model.findById(req.params.id);
     if (!doc) throw httpError(404, 'Not found.');
-    if (!own(doc, req.user)) throw httpError(403, 'You can only change items you created.');
-    const data = pick(req.body, fields);
+    if (!own(doc, req.user, req)) throw httpError(403, 'You can only change items you created.');
+    const data = { ...pick(req.body, fields), ...(force ? force(req) : {}) };
     if (up && req.file) { removeFile(doc.file?.path); Object.assign(data, up.map(req.file)); }
     doc.set(data);
     await doc.save();
@@ -58,7 +58,7 @@ module.exports = function crud(Model, o = {}) {
   router.delete('/:id', ...writeAuth, wrap(async (req, res) => {
     const doc = await Model.findById(req.params.id);
     if (!doc) throw httpError(404, 'Not found.');
-    if (!own(doc, req.user)) throw httpError(403, 'You can only delete items you created.');
+    if (!own(doc, req.user, req)) throw httpError(403, 'You can only delete items you created.');
     removeFile(doc.file?.path);
     if (doc.imageUrl?.startsWith('/uploads/')) removeFile(doc.imageUrl.replace('/uploads/', ''));
     await doc.deleteOne();

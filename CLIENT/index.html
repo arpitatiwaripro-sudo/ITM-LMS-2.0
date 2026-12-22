@@ -7,9 +7,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* First paint, before the JavaScript has loaded */
+      #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #E9E8F8; font-family: 'Figtree', 'Segoe UI', Arial, sans-serif; color: #263653; }
+      #splash img { width: min(300px, 70vw); border-radius: 12px; }
+      #splash i { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #D7E3F5; border-top-color: #F5B69E; animation: sp 0.9s linear infinite; }
+      @keyframes sp { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="splash" role="status" aria-label="Loading"><img src="/itm-logo.png" alt="ITM Gwalior" /><i></i><span>Loading ITM LMS 2.0…</span></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const Result = require('../models/Result');
+const Marks = require('../models/Marks');
 const StudentProfile = require('../models/StudentProfile');
 const User = require('../models/User');
 const { protect, authorize } = require('../middleware/auth');
@@ -12,6 +13,12 @@ router.use(protect);
 
 router.get('/me', authorize('student'), wrap(async (req, res) => {
   res.json(await Result.find({ student: req.user._id }).sort({ semester: -1 }).select('-publishedBy').lean());
+}));
+
+router.get('/marks/me', authorize('student'), wrap(async (req, res) => {
+  const q = { student: req.user._id };
+  if (['midterm', 'activity', 'internal'].includes(req.query.type)) q.type = req.query.type;
+  res.json(await Marks.find(q).sort({ semester: -1, subject: 1 }).lean());
 }));
 
 router.get('/:id/pdf', wrap(async (req, res, next) => {

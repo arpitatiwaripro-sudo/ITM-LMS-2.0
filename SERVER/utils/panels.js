@@ -1,0 +1,15 @@
+// Sections of the generic designation panels. kind: records (demo-able list), complaints, meetings, feedback-academic, feedback-college
+const R = (key, label) => ({ key, label, kind: 'records' });
+const C = { key: 'complaints', label: 'Complaints', kind: 'complaints' }, M = { key: 'meetings', label: 'Meetings', kind: 'meetings' };
+exports.PANELS = {
+  director: { title: 'Director Panel', sections: [R('departments', 'Department Overview'), R('performance', 'Academic Performance'), R('announcements', 'Important Announcements'), M, R('reports', 'Administrative Reports'), C, { key: 'fb-academic', label: 'Academic Feedback', kind: 'feedback-academic' }, { key: 'fb-college', label: 'College Feedback', kind: 'feedback-college' }] },
+  dean_academic: { title: 'Dean Academic Panel', sections: [R('courses', 'Course Management'), R('calendar', 'Academic Calendar'), R('timetable', 'Timetable Overview'), R('faculty-activities', 'Faculty Academic Activities'), R('exams', 'Examination Overview'), R('reports', 'Academic Reports'), M, { key: 'fb-academic', label: 'Academic Feedback', kind: 'feedback-academic' }] },
+  dean_admin: { title: 'Dean Administration Panel', sections: [R('infrastructure', 'Infrastructure Issues'), { ...C, label: 'Administration & Maintenance Complaints' }, R('coordination', 'Department Coordination'), R('reports', 'Administrative Reports'), M, { key: 'fb-college', label: 'College Feedback', kind: 'feedback-college' }] },
+  dean_iqac: { title: 'Dean IQAC Panel', sections: [R('quality', 'Academic Quality Reports'), { key: 'fb-academic', label: 'Academic Feedback Analysis', kind: 'feedback-academic' }, { key: 'fb-college', label: 'College Feedback Analysis', kind: 'feedback-college' }, R('fdp', 'Faculty Development Activities'), R('improvement', 'Quality Improvement Activities'), R('accreditation', 'Accreditation Records'), M] },
+  dean_alumni: { title: 'Dean Alumni Panel', sections: [R('alumni', 'Alumni Database'), R('activities', 'Alumni Activities'), R('events', 'Alumni Events'), R('feedback', 'Alumni Feedback'), R('engagement', 'Engagement Reports'), M] },
+  dean_research: { title: 'Dean Research Panel', sections: [R('faculty-research', 'Faculty Research Activities'), R('publications', 'Publications'), R('projects', 'Research Projects'), R('conferences', 'Conferences'), R('funding', 'Research Funding'), R('reports', 'Research Reports'), M] },
+  dsw: { title: 'Dean Student Welfare (DSW) Panel', sections: [C, R('activities', 'Student Activities'), R('support', 'Student Support'), R('discipline', 'Discipline Referrals'), R('reports', 'Welfare Reports'), M] },
+  proctor: { title: 'Proctor Panel', sections: [{ ...C, label: 'Disciplinary Complaints' }, R('misbehaviour', 'Misbehaviour Reports'), R('cases', 'Case Status'), R('actions', 'Action History')] },
+  wec: { title: 'Women Empowerment Cell (WEC) Panel', sections: [{ ...C, label: 'Women-related Complaints (confidential)' }, R('cases', 'Confidential Case Records'), R('support', 'Support & Resolution Records')] },
+  hod: { title: 'HOD Panel', sections: [] }, // custom UI
+};

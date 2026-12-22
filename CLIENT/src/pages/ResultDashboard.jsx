@@ -1,45 +1,39 @@
 import { useState } from 'react';
+import { FiExternalLink } from 'react-icons/fi';
 import useFetch from '../hooks/useFetch';
-import { downloadFile, errMsg } from '../services/api';
-import { Page, Loader, Empty, Stat, Chip, Table, Alert } from '../components/ui';
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { Page, Loader, Empty, Table, Tabs } from '../components/ui';
+import { RGPV_RESULT_URL } from '../config/site';
+
+const TYPES = { midterm: 'Mid-Term Marks', activity: 'Activity Marks', internal: 'Internal Marks' };
+
+function MarksTable({ type }) {
+  const s = useFetch(`/results/marks/me?type=${type}`);
+  return (
+    <Loader state={s}>
+      {!s.data?.length ? <Empty>No {TYPES[type].toLowerCase()} have been uploaded for you yet.</Empty> : (
+        <Table head={['Semester', 'Subject', 'Code', 'Marks', 'Out of', 'Remarks']}>
+          {s.data.map((m) => <tr key={m._id}><td>{m.semester}</td><td>{m.subject}</td><td>{m.subjectCode}</td><td><strong>{m.marks}</strong></td><td>{m.maxMarks}</td><td>{m.remarks || '-'}</td></tr>)}
+        </Table>
+      )}
+    </Loader>
+  );
+}
 
 export default function ResultDashboard() {
-  const s = useFetch('/results/me');
-  const [sel, setSel] = useState(null);
-  const [err, setErr] = useState('');
-  const list = s.data || [];
-  const r = list.find((x) => x._id === sel) || list[0];
-  const trend = [...list].sort((a, b) => a.semester - b.semester).map((x) => ({ name: `Sem ${x.semester}`, SGPA: x.sgpa, CGPA: x.cgpa }));
-
+  const [tab, setTab] = useState(null);
   return (
-    <Page title="Results" subtitle="Official results are published by the examination office." actions={r && (
-      <div className="btn-row">
-        <button className="btn" onClick={() => { setErr(''); downloadFile(`/results/${r._id}/pdf`, `result-sem-${r.semester}.pdf`).catch((e) => setErr(errMsg(e))); }}>Download PDF</button>
-        <button className="btn btn--ghost" onClick={() => window.print()}>Print</button>
-      </div>)}>
-      <Alert>{err}</Alert>
-      <Loader state={s}>
-        {!list.length ? <Empty>No results have been published for you yet.</Empty> : (
-          <>
-            <div className="tabs no-print">{list.map((x) => <button key={x._id} className={x._id === r._id ? 'is-active' : ''} onClick={() => setSel(x._id)}>Semester {x.semester}</button>)}</div>
-            <div className="stats">
-              <Stat label="Semester" value={r.semester} /><Stat label="SGPA" value={r.sgpa} /><Stat label="CGPA" value={r.cgpa} />
-              <Stat label="Result" value={r.status} tone={r.status === 'Pass' ? 'green' : 'peach'} />
-            </div>
-            <p className="muted">Examination session: {r.examSession}</p>
-            <Table head={['Subject', 'Code', 'Internal', 'External', 'Total', 'Grade', 'Grade point', 'Credits']}>
-              {r.subjects.map((x) => <tr key={x.code}><td>{x.name}</td><td>{x.code}</td><td>{x.internal}</td><td>{x.external}</td><td>{x.total}</td><td><Chip tone="lavender">{x.grade}</Chip></td><td>{x.gradePoint}</td><td>{x.credits ?? '-'}</td></tr>)}
-            </Table>
-            {trend.length > 1 && (
-              <section className="panel mt no-print"><h2>Academic performance</h2>
-                <div style={{ width: '100%', height: 260 }}><ResponsiveContainer><LineChart data={trend}><CartesianGrid strokeDasharray="3 3" stroke="#D7E3F5" /><XAxis dataKey="name" /><YAxis domain={[0, 10]} /><Tooltip />
-                  <Line type="monotone" dataKey="SGPA" stroke="#8DB9F0" strokeWidth={3} /><Line type="monotone" dataKey="CGPA" stroke="#F5B69E" strokeWidth={3} /></LineChart></ResponsiveContainer></div>
-              </section>
-            )}
-          </>
-        )}
-      </Loader>
+    <Page title="Results" subtitle="Choose what you want to see.">
+      <div className="portal-grid">
+        {Object.entries(TYPES).map(([k, label], i) => (
+          <button key={k} className={`portal-card option${tab === k ? ' is-on' : ''}`} onClick={() => setTab(k)}>
+            <h3>Option {i + 1}</h3><p>Show {label}</p>
+          </button>
+        ))}
+        <a className="portal-card option" href={RGPV_RESULT_URL} target="_blank" rel="noopener noreferrer">
+          <h3>Option 4</h3><p>RGPV Result <FiExternalLink /></p><small>Opens the official RGPV result website in a new tab. End-semester results are published by the university.</small>
+        </a>
+      </div>
+      {tab && <><h2 className="section-title mt">{TYPES[tab]}</h2><MarksTable type={tab} /></>}
     </Page>
   );
 }
